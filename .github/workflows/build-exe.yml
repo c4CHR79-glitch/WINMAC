@@ -14,13 +14,13 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
-      - name: Build WinMac.exe
+      - name: Build WinMac v1.1
         shell: powershell
         run: .\build-winmac.ps1
       - name: Upload executable
         uses: actions/upload-artifact@v4
         with:
-          name: WinMac-windows
-          path: dist/WinMac.exe
+          name: WinMac-v1.1-windows
+          path: dist/WinMac-v1.1.exe
           if-no-files-found: error
           retention-days: 30

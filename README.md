@@ -6,9 +6,9 @@ barre des tâches centrée sous Windows 11 et dock flottant.
 
 ## Lancer l’application
 
-1. Télécharge [`dist/WinMac.exe`](dist/WinMac.exe), ou récupère le dernier
-   artefact **WinMac-windows** dans l’onglet **Actions** du dépôt.
-2. Double-clique sur `WinMac.exe`.
+1. Télécharge [`WinMac-v1.1.exe`](dist/WinMac-v1.1.exe), ou récupère le dernier
+   artefact **WinMac-v1.1-windows** dans l’onglet **Actions** du dépôt.
+2. Double-clique sur `WinMac-v1.1.exe`.
 
 Pour lancer la version script directement, double-clique sur
 `Lancer-WinMac.bat`.

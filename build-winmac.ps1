@@ -7,7 +7,7 @@ if (-not (Test-Path -LiteralPath $compiler)) {
 
 $outputDirectory = Join-Path $PSScriptRoot "dist"
 New-Item -ItemType Directory -Path $outputDirectory -Force | Out-Null
-$outputPath = Join-Path $outputDirectory "WinMac.exe"
+$outputPath = Join-Path $outputDirectory "WinMac-v1.1.exe"
 
 & $compiler `
     /nologo `
@@ -16,10 +16,11 @@ $outputPath = Join-Path $outputDirectory "WinMac.exe"
     /reference:System.Windows.Forms.dll `
     /resource:"$PSScriptRoot\WinMac.ps1,WinMac.ps1" `
     "/out:$outputPath" `
+    "$PSScriptRoot\WinMacAssemblyInfo.cs" `
     "$PSScriptRoot\WinMacLauncher.cs"
 
 if ($LASTEXITCODE -ne 0) {
-    throw "Compiling WinMac.exe failed with exit code $LASTEXITCODE."
+    throw "Compiling WinMac-v1.1.exe failed with exit code $LASTEXITCODE."
 }
 
 Write-Host "Created $outputPath"
