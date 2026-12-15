@@ -6,15 +6,18 @@ barre des tâches centrée sous Windows 11 et dock flottant.
 
 ## Lancer l’application
 
-1. Télécharge ou clone ce dépôt sur un PC Windows 10 ou 11.
-2. Double-clique sur `Lancer-WinMac.bat`.
+1. Télécharge `WinMac.exe` depuis le dernier artefact **WinMac-windows** dans
+   l’onglet **Actions** du dépôt.
+2. Double-clique sur `WinMac.exe`.
 
-Tu peux aussi ouvrir PowerShell dans le dossier et lancer `.\WinMac.ps1`.
+Pour lancer la version script directement, double-clique sur
+`Lancer-WinMac.bat`.
 
-Le script n’installe aucune dépendance et ne demande pas les droits
-administrateur. Si Windows bloque le lancement d’un script téléchargé, consulte
-les paramètres de sécurité de Windows plutôt que d’exécuter des commandes
-inconnues avec des privilèges élevés.
+L’application n’installe aucune dépendance et ne demande pas les droits
+administrateur. L’exécutable inclut le script PowerShell et utilise Windows
+PowerShell déjà installé sur Windows 10 et 11. Si Windows affiche un avertissement
+de sécurité pour un téléchargement, vérifie que le fichier provient bien de ce
+dépôt.
 
 ## Modifications et restauration
 

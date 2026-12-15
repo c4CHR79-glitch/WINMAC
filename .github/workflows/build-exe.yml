@@ -1,0 +1,26 @@
+name: Build WinMac executable
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Build WinMac.exe
+        shell: powershell
+        run: .\build-winmac.ps1
+      - name: Upload executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: WinMac-windows
+          path: dist/WinMac.exe
+          if-no-files-found: error
+          retention-days: 30
