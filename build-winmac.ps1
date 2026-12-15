@@ -1,5 +1,16 @@
 $ErrorActionPreference = "Stop"
 
+$tokens = $null
+$parseErrors = $null
+[void][System.Management.Automation.Language.Parser]::ParseFile(
+    (Join-Path $PSScriptRoot "WinMac.ps1"),
+    [ref]$tokens,
+    [ref]$parseErrors
+)
+if ($parseErrors.Count -gt 0) {
+    throw ($parseErrors | ForEach-Object { $_.Message } | Out-String)
+}
+
 $compiler = Join-Path $env:WINDIR "Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 if (-not (Test-Path -LiteralPath $compiler)) {
     throw "The .NET Framework C# compiler was not found on this Windows runner."

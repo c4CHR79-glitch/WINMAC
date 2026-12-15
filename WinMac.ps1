@@ -120,6 +120,179 @@ function Restore-Backup {
     Remove-Item -LiteralPath $script:BackupPath -Force
 }
 
+function Set-NeonStyle {
+    param([bool]$Enabled)
+
+    $script:NeonEnabled = $Enabled
+    foreach ($entry in $script:OriginalControlColors) {
+        if ($Enabled) {
+            $entry.Control.BackColor = [System.Drawing.Color]::FromArgb(12, 10, 29)
+            $entry.Control.ForeColor = [System.Drawing.Color]::FromArgb(224, 240, 255)
+            if ($entry.Control -is [System.Windows.Forms.Button]) {
+                $entry.Control.BackColor = [System.Drawing.Color]::FromArgb(35, 20, 66)
+                $entry.Control.ForeColor = [System.Drawing.Color]::FromArgb(75, 235, 255)
+            }
+        }
+        else {
+            $entry.Control.BackColor = $entry.BackColor
+            $entry.Control.ForeColor = $entry.ForeColor
+        }
+    }
+
+    if ($Enabled) {
+        $script:ApplyButton.BackColor = [System.Drawing.Color]::FromArgb(0, 205, 230)
+        $script:ApplyButton.ForeColor = [System.Drawing.Color]::FromArgb(8, 12, 28)
+        $script:NeonButton.BackColor = [System.Drawing.Color]::FromArgb(180, 55, 255)
+        $script:NeonButton.ForeColor = [System.Drawing.Color]::White
+    }
+
+    if ($script:DockForm -and -not $script:DockForm.IsDisposed) {
+        $dockColor = if ($Enabled) {
+            [System.Drawing.Color]::FromArgb(12, 10, 29)
+        }
+        else {
+            [System.Drawing.Color]::FromArgb(35, 38, 45)
+        }
+        $script:DockForm.BackColor = $dockColor
+        foreach ($control in $script:DockForm.Controls) {
+            $control.BackColor = $dockColor
+            $control.ForeColor = if ($Enabled) {
+                [System.Drawing.Color]::FromArgb(75, 235, 255)
+            }
+            else {
+                [System.Drawing.Color]::White
+            }
+        }
+    }
+}
+
+function Open-NeonPage {
+    if ($script:NeonPage -and -not $script:NeonPage.IsDisposed) {
+        $script:NeonPage.Activate()
+        return
+    }
+
+    $page = New-Object System.Windows.Forms.Form
+    $script:NeonPage = $page
+    $page.Text = "WinMac - Experience Neon Animee"
+    $page.StartPosition = "CenterParent"
+    $page.FormBorderStyle = [System.Windows.Forms.FormBorderStyle]::FixedDialog
+    $page.MaximizeBox = $false
+    $page.MinimizeBox = $false
+    $page.ClientSize = New-Object System.Drawing.Size(560, 330)
+    $page.BackColor = [System.Drawing.Color]::FromArgb(8, 10, 24)
+    $page.ForeColor = [System.Drawing.Color]::White
+    $page.Font = New-Object System.Drawing.Font("Segoe UI", 10)
+
+    $heading = New-Object System.Windows.Forms.Label
+    $heading.Text = "EXPERIENCE NEON"
+    $heading.Font = New-Object System.Drawing.Font("Segoe UI Semibold", 23)
+    $heading.ForeColor = [System.Drawing.Color]::FromArgb(75, 235, 255)
+    $heading.SetBounds(30, 34, 490, 48)
+    $page.Controls.Add($heading)
+
+    $description = New-Object System.Windows.Forms.Label
+    $description.Text = "Active un theme sombre neon pour l'interface WinMac et son dock."
+    $description.SetBounds(34, 92, 490, 42)
+    $page.Controls.Add($description)
+
+    $status = New-Object System.Windows.Forms.Label
+    $status.SetBounds(34, 154, 490, 30)
+    $page.Controls.Add($status)
+    $script:NeonStatus = $status
+
+    $toggleNeon = New-Object System.Windows.Forms.Button
+    $toggleNeon.SetBounds(34, 204, 300, 48)
+    $toggleNeon.FlatStyle = [System.Windows.Forms.FlatStyle]::Flat
+    $toggleNeon.FlatAppearance.BorderSize = 0
+    $toggleNeon.BackColor = [System.Drawing.Color]::FromArgb(180, 55, 255)
+    $toggleNeon.ForeColor = [System.Drawing.Color]::White
+    $toggleNeon.Add_Click({
+        param($sender, $eventArgs)
+        Set-NeonStyle -Enabled (-not $script:NeonEnabled)
+        if ($script:NeonEnabled) {
+            $sender.Text = "Desactiver le style neon anime"
+            $script:NeonStatus.Text = "Style neon active"
+            $script:NeonStatus.ForeColor = [System.Drawing.Color]::FromArgb(75, 255, 170)
+        }
+        else {
+            $sender.Text = "Activer le style neon anime"
+            $script:NeonStatus.Text = "Style neon desactive"
+            $script:NeonStatus.ForeColor = [System.Drawing.Color]::FromArgb(190, 195, 215)
+        }
+    })
+    $page.Controls.Add($toggleNeon)
+
+    $closePage = New-Object System.Windows.Forms.Button
+    $closePage.Text = "Fermer"
+    $closePage.SetBounds(392, 204, 120, 48)
+    $closePage.Add_Click({ $script:NeonPage.Close() })
+    $page.Controls.Add($closePage)
+
+    $status.Text = if ($script:NeonEnabled) { "Style neon active" } else { "Style neon desactive" }
+    $status.ForeColor = if ($script:NeonEnabled) {
+        [System.Drawing.Color]::FromArgb(75, 255, 170)
+    }
+    else {
+        [System.Drawing.Color]::FromArgb(190, 195, 215)
+    }
+    $toggleNeon.Text = if ($script:NeonEnabled) {
+        "Desactiver le style neon anime"
+    }
+    else {
+        "Activer le style neon anime"
+    }
+
+    $page.Add_Paint({
+        param($sender, $eventArgs)
+        $script:NeonPhase += 0.06
+        $red = [Math]::Max(
+            0, [Math]::Min(255, [int](127 + 128 * [Math]::Sin($script:NeonPhase)))
+        )
+        $green = [Math]::Max(
+            0, [Math]::Min(255, [int](127 + 128 * [Math]::Sin($script:NeonPhase + 2.094)))
+        )
+        $blue = [Math]::Max(
+            0, [Math]::Min(255, [int](127 + 128 * [Math]::Sin($script:NeonPhase + 4.188)))
+        )
+        $color = [System.Drawing.Color]::FromArgb($red, $green, $blue)
+        $graphics = $eventArgs.Graphics
+        $graphics.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
+        for ($width = 8; $width -ge 2; $width -= 2) {
+            $alpha = [int](30 + (8 - $width) * 12)
+            $pen = New-Object System.Drawing.Pen(
+                [System.Drawing.Color]::FromArgb($alpha, $color), [single]$width
+            )
+            try {
+                $graphics.DrawRectangle(
+                    $pen, 9, 9, $sender.ClientSize.Width - 19, $sender.ClientSize.Height - 19
+                )
+            }
+            finally {
+                $pen.Dispose()
+            }
+        }
+    })
+
+    $timer = New-Object System.Windows.Forms.Timer
+    $script:NeonTimer = $timer
+    $timer.Interval = 50
+    $timer.Add_Tick({
+        if ($script:NeonPage -and -not $script:NeonPage.IsDisposed) {
+            $script:NeonPage.Invalidate()
+        }
+    })
+    $page.Add_FormClosed({
+        $script:NeonTimer.Stop()
+        $script:NeonTimer.Dispose()
+        $script:NeonTimer = $null
+        $script:NeonPage = $null
+        $script:NeonStatus = $null
+    })
+    $timer.Start()
+    [void]$page.ShowDialog($script:MainForm)
+}
+
 function Open-Dock {
     if ($script:DockForm -and -not $script:DockForm.IsDisposed) {
         $script:DockForm.Activate()
@@ -132,7 +305,13 @@ function Open-Dock {
     $script:DockForm.ShowInTaskbar = $false
     $script:DockForm.TopMost = $true
     $script:DockForm.StartPosition = "Manual"
-    $script:DockForm.BackColor = [System.Drawing.Color]::FromArgb(35, 38, 45)
+    $dockColor = if ($script:NeonEnabled) {
+        [System.Drawing.Color]::FromArgb(12, 10, 29)
+    }
+    else {
+        [System.Drawing.Color]::FromArgb(35, 38, 45)
+    }
+    $script:DockForm.BackColor = $dockColor
     $script:DockForm.Opacity = 0.96
     $script:DockForm.ClientSize = New-Object System.Drawing.Size(390, 82)
 
@@ -154,8 +333,13 @@ function Open-Dock {
         $button.SetBounds($x, 8, 80, 64)
         $button.FlatStyle = [System.Windows.Forms.FlatStyle]::Flat
         $button.FlatAppearance.BorderSize = 0
-        $button.BackColor = $script:DockForm.BackColor
-        $button.ForeColor = [System.Drawing.Color]::White
+        $button.BackColor = $dockColor
+        $button.ForeColor = if ($script:NeonEnabled) {
+            [System.Drawing.Color]::FromArgb(75, 235, 255)
+        }
+        else {
+            [System.Drawing.Color]::White
+        }
         $button.Font = New-Object System.Drawing.Font("Segoe UI", 11)
         $button.Add_Click({
             param($sender, $eventArgs)
@@ -180,8 +364,13 @@ function Open-Dock {
     $closeDock.SetBounds(366, 3, 20, 20)
     $closeDock.FlatStyle = [System.Windows.Forms.FlatStyle]::Flat
     $closeDock.FlatAppearance.BorderSize = 0
-    $closeDock.BackColor = $script:DockForm.BackColor
-    $closeDock.ForeColor = [System.Drawing.Color]::White
+    $closeDock.BackColor = $dockColor
+    $closeDock.ForeColor = if ($script:NeonEnabled) {
+        [System.Drawing.Color]::FromArgb(75, 235, 255)
+    }
+    else {
+        [System.Drawing.Color]::White
+    }
     $closeDock.Add_Click({ $script:DockForm.Close() })
     $script:DockForm.Controls.Add($closeDock)
 
@@ -189,17 +378,17 @@ function Open-Dock {
 }
 
 $form = New-Object System.Windows.Forms.Form
-$form.Text = "WinMac"
+$form.Text = "WinMac v1.1"
 $form.StartPosition = "CenterScreen"
 $form.FormBorderStyle = [System.Windows.Forms.FormBorderStyle]::FixedDialog
 $form.MaximizeBox = $false
 $form.MinimizeBox = $true
-$form.ClientSize = New-Object System.Drawing.Size(520, 360)
+$form.ClientSize = New-Object System.Drawing.Size(520, 400)
 $form.BackColor = [System.Drawing.Color]::FromArgb(245, 246, 249)
 $form.Font = New-Object System.Drawing.Font("Segoe UI", 10)
 
 $title = New-Object System.Windows.Forms.Label
-$title.Text = "WinMac"
+$title.Text = "WinMac v1.1"
 $title.Font = New-Object System.Drawing.Font("Segoe UI Semibold", 22)
 $title.SetBounds(24, 18, 460, 42)
 $form.Controls.Add($title)
@@ -321,10 +510,36 @@ $restore.Add_Click({
 })
 $form.Controls.Add($restore)
 
+$neonButton = New-Object System.Windows.Forms.Button
+$neonButton.Text = "Style neon anime"
+$neonButton.SetBounds(244, 310, 248, 42)
+$neonButton.Add_Click({ Open-NeonPage })
+$form.Controls.Add($neonButton)
+
 $note = New-Object System.Windows.Forms.Label
 $note.Text = "Windows 10: le centrage natif n'est pas disponible. Le dock fonctionne sur les deux versions."
 $note.ForeColor = [System.Drawing.Color]::DimGray
-$note.SetBounds(28, 316, 465, 35)
+$note.SetBounds(28, 365, 465, 28)
 $form.Controls.Add($note)
+
+$script:MainForm = $form
+$script:ApplyButton = $apply
+$script:NeonButton = $neonButton
+$script:NeonEnabled = $false
+$script:NeonPhase = 0.0
+$script:OriginalControlColors = @(
+    [pscustomobject]@{
+        Control = $form
+        BackColor = $form.BackColor
+        ForeColor = $form.ForeColor
+    }
+)
+foreach ($control in $form.Controls) {
+    $script:OriginalControlColors += [pscustomobject]@{
+        Control = $control
+        BackColor = $control.BackColor
+        ForeColor = $control.ForeColor
+    }
+}
 
 [void]$form.ShowDialog()

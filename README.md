@@ -2,7 +2,8 @@
 
 WinMac est une petite application PowerShell pour donner à Windows 10 ou 11
 quelques repères visuels inspirés de macOS : thème sombre/clair, fond d’écran,
-barre des tâches centrée sous Windows 11 et dock flottant.
+barre des tâches centrée sous Windows 11, dock flottant et thème néon animé
+pour l’interface WinMac.
 
 ## Lancer l’application
 
@@ -27,8 +28,11 @@ première modification, WinMac enregistre les valeurs originales dans
 et l’ancien fond d’écran.
 
 Le dock est une fenêtre WinMac indépendante ; il ne remplace pas l’Explorateur
-Windows ni la barre des tâches. Le centrage de la barre des tâches est proposé
-uniquement sur Windows 11. Les icônes système ne sont pas remplacées.
+Windows ni la barre des tâches. Le bouton **Style neon anime** ouvre la page de
+prévisualisation et active ou désactive le thème de l’application et du dock.
+L’animation est limitée à cette page ; Windows ne fournit pas d’interface
+prise en charge pour animer les fenêtres système. Le centrage de la barre des
+tâches est proposé uniquement sur Windows 11.
 
 ## Limites
 
